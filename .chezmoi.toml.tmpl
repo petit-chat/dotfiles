@@ -1,3 +1,2 @@
 [data]
-    email = {{ promptString "email" | quote }}
-    name = {{ promptString "name" | quote }}
+    email = {{ promptStringOnce . "email" "Work email" | quote }}

@@ -1,41 +1,44 @@
+# --- Environment ---
+export PATH="$HOME/.local/bin:$PATH"
+export NODE_EXTRA_CA_CERTS="$HOME/.claude/ca-cert.pem"
+export no_proxy=localhost,127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+export NO_PROXY=$no_proxy
+
+# --- Shell ---
+# History: shared between terminals, without duplicates or commands starting with a space
+HISTSIZE=50000
+SAVEHIST=50000
+setopt SHARE_HISTORY HIST_IGNORE_ALL_DUPS HIST_IGNORE_SPACE
+
+# --- Aliases ---
 alias l="ls"
 alias ll="ls -al"
 alias k="kubectl"
-alias kctx="kubectl config get-contexts"
-alias kctxu="kubectl config use-context"
-alias kns="kubectl config set-context --current --namespace"
+alias kctx="kubectx"
+alias kns="kubens"
 
-export no_proxy=localhost,127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
-export NO_PROXY=localhost,127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
-
-togpx () {
-    if [ -z $http_proxy ]; then
-        export http_proxy="http://{{ .email | splitList "@" | first }}:$1@10.176.205.3:8090"
-        export https_proxy=$http_proxy
-        export all_proxy=$http_proxy
-        export HTTP_PROXY=$http_proxy
-        export HTTPS_PROXY=$http_proxy
-        export ALL_PROXY=$http_proxy
-        git config --global https.proxy $http_proxy
-        git config --global http.proxy $http_proxy
-        echo "PROXY -> ON"
-    else
-        unset HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy
-        git config --global --unset https.proxy
-        git config --global --unset http.proxy
-        echo "PROXY -> OFF"
-    fi
-}
-
-vauth () {
-    export VAULT_TOKEN=$(curl -X POST -H "Content-Type: application/json" -d "{ \"password\": \"$1\" }"  "https://vault.agilefabric.fr.carrefour.com/v1/auth/ldap/login/{{ .email | splitList "@" | first }}" --silent | jq -r ".auth.client_token")
-    echo "VAULT -> OK"
-}
-
+# --- Functions ---
+# Amend the last commit with all changes and force-push it
 gov () {
-  git add .
-  git commit --amend --no-edit
-  git push -f
+    git add -A
+    git commit --amend --no-edit
+    git push --force-with-lease
 }
+
+# --- Tools ---
+gcloud_sdk=/opt/homebrew/share/google-cloud-sdk
+[ -f $gcloud_sdk/path.zsh.inc ] && . $gcloud_sdk/path.zsh.inc
+[ -f $gcloud_sdk/completion.zsh.inc ] && . $gcloud_sdk/completion.zsh.inc
+unset gcloud_sdk
+
+# fzf: Ctrl-R history, Ctrl-T files, Alt-C directories
+command -v fzf > /dev/null && . <(fzf --zsh)
 
 eval "$(starship init zsh)"
+
+autosuggestions=/opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+[ -f $autosuggestions ] && . $autosuggestions
+unset autosuggestions
+
+# --- Local secrets and work config (iCloud, not in this repo) ---
+[ -f "$HOME/.zshrc.local" ] && . "$HOME/.zshrc.local"

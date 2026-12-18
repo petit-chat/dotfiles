@@ -1,0 +1,47 @@
+#!/bin/bash
+set -euo pipefail
+
+claude=/opt/homebrew/bin/claude
+
+# --- Plugins ---
+# Installing a plugin also enables it, so settings.json is restored afterwards
+settings="$HOME/.claude/settings.json"
+backup=$(mktemp)
+cp "$settings" "$backup"
+trap 'cat "$backup" > "$settings"; rm -f "$backup"' EXIT
+
+echo "Installing Claude Code plugins..."
+$claude plugin marketplace add anthropics/claude-plugins-official
+
+{{- $settings := include "private_dot_claude/settings.json" | fromJson }}
+{{- range $plugin, $enabled := $settings.enabledPlugins }}
+$claude plugin install "{{ $plugin }}"
+{{- end }}
+
+# --- MCP servers ---
+# Kept in iCloud because their URLs are internal; this script re-runs when the file changes
+{{- $mcp := joinPath .chezmoi.homeDir "Documents/Private/claude/mcp-servers.json" }}
+{{- if stat $mcp }}
+# mcp-servers.json hash: {{ include $mcp | sha256sum }}
+{{- end }}
+mcp_servers="{{ $mcp }}"
+if [ -f "$mcp_servers" ]; then
+    echo "Syncing Claude Code MCP servers..."
+    # mcp-servers.json is the source of truth: user-scope servers missing from it are removed
+    { jq -r '.mcpServers // {} | keys[]' "$HOME/.claude.json" 2>/dev/null || true; } | while read -r name; do
+        jq -e --arg n "$name" 'has($n)' "$mcp_servers" > /dev/null || $claude mcp remove -s user "$name" < /dev/null
+    done
+    jq -r 'keys[]' "$mcp_servers" | while read -r name; do
+        wanted=$(jq -c --arg n "$name" '.[$n]' "$mcp_servers")
+        current=$(jq -c --arg n "$name" '.mcpServers[$n] // empty' "$HOME/.claude.json" 2>/dev/null || true)
+        # Only replace changed servers, so their OAuth logins are kept
+        [ "$wanted" = "$current" ] && continue
+        [ -n "$current" ] && $claude mcp remove -s user "$name" < /dev/null
+        # Passed on stdin so secrets in headers or env don't show up in ps
+        printf '%s' "$wanted" | $claude mcp add-json -s user "$name" -
+    done
+else
+    echo "Skipping MCP servers: $mcp_servers not synced yet"
+fi
+
+echo "Claude Code configuration completed"

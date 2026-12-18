@@ -1,0 +1,3 @@
+[user]
+    email = {{ .email | quote }}
+    name = {{ .email | splitList "@" | first | quote }}

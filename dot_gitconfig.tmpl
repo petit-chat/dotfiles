@@ -1,12 +1,21 @@
 [user]
-    email = {{ .email | quote }}
-    name = {{ .name | quote }}
+    email = 76547570+petit-chat@users.noreply.github.com
+    name = petit-chat
 [alias]
     co = checkout
     br = branch
     ci = commit -s
     st = status
+    graph = log --all --oneline --graph
+[includeIf "gitdir:~/Work/"]
+    path = ~/.config/git/work
 [init]
     defaultBranch = main
 [push]
     autoSetupRemote = true
+[credential "https://github.com"]
+    helper =
+    helper = !/opt/homebrew/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+    helper =
+    helper = !/opt/homebrew/bin/gh auth git-credential

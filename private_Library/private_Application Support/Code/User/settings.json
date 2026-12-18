@@ -1,0 +1,17 @@
+{
+    "github.copilot.nextEditSuggestions.enabled": true,
+    "chat.tools.terminal.autoApprove": {
+        "cargo check": true,
+        "cargo run": true,
+        "cargo build": true,
+        "~/.cargo/bin/cargo": true
+    },
+    "[yaml]": {
+        "editor.defaultFormatter": "redhat.vscode-yaml"
+    },
+    "claudeCode.preferredLocation": "panel",
+    "editor.multiCursorModifier": "ctrlCmd",
+    "terminal.integrated.initialHint": false,
+    "telemetry.telemetryLevel": "off",
+    "redhat.telemetry.enabled": false
+}
