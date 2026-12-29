@@ -1,9 +1,3 @@
-# --- Environment ---
-export PATH="$HOME/.local/bin:$PATH"
-export NODE_EXTRA_CA_CERTS="$HOME/.claude/ca-cert.pem"
-export no_proxy=localhost,127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
-export NO_PROXY=$no_proxy
-
 # --- Shell ---
 # History: shared between terminals, without duplicates or commands starting with a space
 HISTSIZE=50000
@@ -16,6 +10,7 @@ alias ll="ls -al"
 alias k="kubectl"
 alias kctx="kubectx"
 alias kns="kubens"
+alias ccrc="caffeinate -is claude remote-control"
 
 # --- Functions ---
 # Amend the last commit with all changes and force-push it
