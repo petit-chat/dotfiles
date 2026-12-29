@@ -1,0 +1,14 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  check:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install chezmoi shellcheck
+      - run: shellcheck .chezmoiscripts/*.sh
+      - run: zsh -n dot_zshrc dot_zprofile dot_zshenv
+      - run: chezmoi init --source . --promptString "Work email=ci@example.com"
+      - run: chezmoi apply --source . --dry-run

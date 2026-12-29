@@ -37,7 +37,7 @@ defaults write com.apple.HIToolbox AppleFnUsageType -int 0
 defaults write com.apple.TextInputMenuAgent "NSStatusItem VisibleCC Item-0" -bool false
 
 echo "Disabling sleep on the power adapter..."
-pmset -g custom | sed -n '/^AC Power:/,$p' | grep -qE '^ sleep +0$' || sudo pmset -c sleep 0
+grep -qE '^ sleep +0$' <<< "$(pmset -g custom | sed -n '/^AC Power:/,$p')" || sudo pmset -c sleep 0
 
 echo "Restarting affected services..."
 killall Dock || true
