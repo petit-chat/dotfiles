@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+
+# plist hash: {{ include "private_Library/LaunchAgents/pressreel.plist.tmpl" | sha256sum }}
+
+echo "Installing pressreel..."
+curl -fsSL https://github.com/petit-chat/pressreel/releases/latest/download/install.sh | sh
+
+echo "Starting pressreel at login..."
+mkdir -p "$HOME/.pressreel"
+launchctl bootout "gui/$(id -u)/pressreel" 2>/dev/null || true
+launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/pressreel.plist"
